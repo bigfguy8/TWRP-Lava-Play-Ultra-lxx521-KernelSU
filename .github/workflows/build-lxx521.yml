@@ -193,8 +193,8 @@ jobs:
           git config --global user.email "actions@github.com"
           git config --global color.ui false
           TWRP_BRANCH="${{ inputs.twrp_branch }}"
-          timeout 1800 repo init -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b "$TWRP_BRANCH" --depth=1 --no-clone-bundle
-          timeout 3600 repo sync -c -j4 --no-clone-bundle --no-tags --optimized-fetch --prune 2>&1 | tail -10
+          timeout 1800 ~/bin/repo init -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b "$TWRP_BRANCH" --depth=1 --no-clone-bundle
+          timeout 3600 ~/bin/repo sync -c -j4 --no-clone-bundle --no-tags --optimized-fetch --prune 2>&1 | tail -10
           [ -f build/envsetup.sh ] || { echo "envsetup missing"; exit 1; }
           df -h /
 
@@ -280,15 +280,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output
-          FOUND=0
-          for d in out/target/product/*/; do
-            [ -d "$d" ] || continue
-            while IFS= read -r img; do
-              cp -v "$img" output/
-              FOUND=$((FOUND + 1))
-            done < <(find "$d" -maxdepth 1 -type f -name "*.img")
+          # Find all .img files in the build output and copy them to output/
+          find out/ -type f -name '*.img' | sort | while read -r img; do
+            cp -v "$img" output/
           done
-          [ "$FOUND" -gt 0 ] || exit 1
+          [ -n "$(ls -A output/ 2>/dev/null)" ] || { echo "ERROR: no images built"; exit 1; }
           ls -lh output/
           cd output && sha256sum *.img > SHA256SUMS
 
