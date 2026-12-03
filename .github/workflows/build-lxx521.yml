@@ -23,6 +23,9 @@ jobs:
   ksu:
     name: KernelSU-Next init_boot
     if: ${{ inputs.build_ksu == true }}
+    concurrency:
+      group: ksu-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:
@@ -31,7 +34,7 @@ jobs:
       - name: Download stock image
         run: |
           set -euo pipefail
-          curl -fL --retry 3 \
+          curl -fSL --retry 3 \
             -o init_boot_stock.img \
             https://github.com/bigfguy8/TWRP-Lava-Play-Ultra-lxx521-KernelSU/releases/download/v1.0-ksu-lxx521/init_boot_stock.img
           echo "02a681928e86ff82b37b247715b45f81c5b1d4213bbb5d5bd071303cedab2d0e  init_boot_stock.img" | sha256sum -c -
@@ -59,7 +62,7 @@ jobs:
           KMI="${{ inputs.kmi }}"
           BASE="https://github.com/KernelSU-Next/KernelSU-Next/releases/download/${KSU_VER}"
 
-          curl -fL --retry 3 -o magisk.apk \
+          curl -fSL --retry 3 -o magisk.apk \
             https://github.com/topjohnwu/Magisk/releases/download/v27.0/Magisk-v27.0.apk
           echo "f511bd33d3242911d05b0939f910a3133ef2ba0e0ff1e098128f9f3cd0c16610  magisk.apk" | sha256sum -c -
           unzip -o -q magisk.apk "lib/x86_64/libmagiskboot.so"
@@ -67,18 +70,18 @@ jobs:
           rm -rf lib magisk.apk
           chmod +x magiskboot
 
-          curl -fL --retry 3 -o kernelsu.ko "${BASE}/aarch64_${KMI}_kernelsu.ko"
+          curl -fSL --retry 3 -o kernelsu.ko "${BASE}/aarch64_${KMI}_kernelsu.ko"
           echo "961d2ef0e135a71d2620f10ebdc6932ff5b43069c5cf7da595fba5ab666c4b72  kernelsu.ko" | sha256sum -c -
 
-          curl -fL --retry 3 -o ksud "${BASE}/ksud-aarch64-linux-android"
+          curl -fSL --retry 3 -o ksud "${BASE}/ksud-aarch64-linux-android"
           echo "2771a2ae989b522b5d70f3288ad5a2f379488962d09c1fe11e13a745eba89362  ksud" | sha256sum -c -
           chmod +x ksud
 
-          curl -fL --retry 3 -o ksud-host "${BASE}/ksud-x86_64-unknown-linux-musl"
+          curl -fSL --retry 3 -o ksud-host "${BASE}/ksud-x86_64-unknown-linux-musl"
           echo "4d22f89416e7eef8f684f1ed03d2bea19da33c7d41266546e94fd7d1f6cbeca9  ksud-host" | sha256sum -c -
           chmod +x ksud-host
 
-          curl -fL --retry 3 -o kernelsu-manager.apk \
+          curl -fSL --retry 3 -o kernelsu-manager.apk \
             "${BASE}/KernelSU_Next_v3.4.2_33355-release.apk"
           echo "774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58  kernelsu-manager.apk" | sha256sum -c -
           ls -lh kernelsu.ko ksud ksud-host kernelsu-manager.apk
