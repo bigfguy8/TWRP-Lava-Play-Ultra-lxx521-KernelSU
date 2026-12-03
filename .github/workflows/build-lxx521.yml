@@ -270,6 +270,7 @@ jobs:
           export CCACHE_EXEC=/usr/bin/ccache
           ccache -M 30G
           ccache -z
+          export TOP="$PWD"
           source build/envsetup.sh
           export TARGET_RELEASE=ap2a
           lunch "$LUNCH_COMBO"
