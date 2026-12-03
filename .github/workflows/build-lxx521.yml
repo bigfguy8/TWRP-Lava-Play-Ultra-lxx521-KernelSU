@@ -202,6 +202,7 @@ jobs:
         working-directory: ${{ github.workspace }}/twrp-tree
         run: |
           set -euo pipefail
+          TWRP_BRANCH="${{ inputs.twrp_branch }}"
           DT="${GITHUB_WORKSPACE}/twrp-tree/device/lava/lxx521"
           git clone --depth=1 \
             https://github.com/fahimfrk/Dimensity7300-Device-Tree-Lava-Play-Ultra "$DT"
