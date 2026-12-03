@@ -1,7 +1,13 @@
+# Binary artifacts live on GitHub Releases, not in Git
 *.img
-!init_boot_stock.img
-!init_boot.img
 *.ko
+*.apk
+*.zip
+*.tar
+*.tar.gz
+*.bin
+
+# Upstream/download scratch
 kernelsu-lkm-*.ko
 Lava-lxx521-Ultimate-Module-*.zip
 lxx521_ultimate_module/
@@ -12,6 +18,8 @@ ramdisk_extracted/
 ksu-v3.4.2-tmp/
 ksu-next/
 magiskboot
-*.apk
 backups/
+
+# Editor/backup noise
 *.bak
+*.backup

@@ -3,7 +3,25 @@
 **Date:** 2026-10-15
 **Device:** Lava Play Ultra 5G (lxx521 / MT6878)
 **Author:** bigfguy8
-**Status:** Root working, module system inactive
+**Status:** Root working, module system inactive (as observed 2026-10-15).
+**Updated:** 2026-12-03 — build pipeline and ksud integration fixed; see below.
+
+---
+
+## 0. Resolution (2026-12-03)
+
+| Issue in this report | Fix applied |
+|---|---|
+| `ksud` daemon not running, `/data/adb/modules` missing | `init.kernelsu.rc` now stages `/system/bin/ksud` to `/data/adb/ksud`, runs `ksud post-fs-data`, starts the `ksud services` late_start service and triggers `ksud boot-completed` |
+| Workflow `main.yml` device tree copy failed (double `/mnt/build` prefix, no device tree in repo) | device tree is cloned from `fahimfrk/Dimensity7300-Device-Tree-Lava-Play-Ultra` into one `DT` path and `twrp_lxx521.mk` is verified |
+| Every push launched a failing 12-minute build | `main.yml` is `workflow_dispatch` only |
+| LKM/manager version drift (v3.3.1 vs v3.4.2) | workflow takes LKM, manager APK and `ksud` from one release; canonical version v3.4.2 |
+| Stale `SHA256SUMS`, duplicate `init_boot.img` | duplicate removed, checksums regenerated from the four release binaries |
+| ~33 MB of binaries in Git | moved to GitHub Release `v1.0-ksu-lxx521`; `.gitignore` no longer has image exceptions |
+
+The legacy v3.3.1 artifacts in `v1.0-ksu-lxx521` still describe the currently
+flashed device. To get a working module system, flash a `init_boot` generated
+by the updated workflow (which embeds `ksud`) and reboot.
 
 ---
 
