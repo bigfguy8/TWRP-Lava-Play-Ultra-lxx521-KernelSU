@@ -28,6 +28,19 @@ are the **pre-fix root setup for this device** (v3.4.2 labelling). Don't mix
 old and newly generated files — flash an `init_boot` produced by the updated
 workflow and install the matching **v3.4.2** manager APK from the same build.
 
+**Manager package rename:** v3.4.2 ships as `com.rifsxd.ksunext`, not the old
+`me.weishu.kernelsu`. Installing the new APK adds a second app; it does not
+replace the old one. Once `com.rifsxd.ksunext` shows active root and populated
+`/data/adb/modules`, the legacy `me.weishu.kernelsu` v3.3.1 app can be safely
+uninstalled.
+
+**Two different "stock" hashes:** the CI image downloaded from the Release is
+`init_boot_stock.img` = `02a681928e86ff82b37b247715b45f81c5b1d4213bbb5d5bd071303cedab2d0e`,
+while this device's actual stock `init_boot_a` is
+`51ff3ad411414f4ecd503ae83064647df7ee3527d1cd30ec04ba1fa60756c989`. A CI-built
+image uses the Release file as its base; for rollback always use the on-device
+backup with the `51ff3ad4…` hash, never the Release "stock" image.
+
 ## Workflows
 
 Both are manual (`workflow_dispatch`) only — no build runs on a push.
@@ -43,8 +56,11 @@ above.
 ## Before you flash
 
 1. **Back up the stock partitions.** The device's backup is in
-   `/sdcard/lxx521_backup/` (keep a copy on your PC). At minimum keep
-   `init_boot_a.img`, `boot_a.img`, `vbmeta_a.img` and `dtbo_a.img`.
+   `/sdcard/lxx521_backup/` (keep a copy on your PC). For `init_boot_a` use
+   **only** the verified stock image `init_boot_a_STOCK_51ff3ad4.img`
+   (`51ff3ad4…`) — the older `init_boot_a_PATCHED_e5ccb369.img` is a patched
+   image and is not stock. Also keep `boot_a.img`, `vbmeta_a.img` and
+   `dtbo_a.img`.
 2. **Verify the files you downloaded:**
    ```bash
    sha256sum -c SHA256SUMS
@@ -67,14 +83,19 @@ fastboot reboot
 ```
 
 Then install the matching **v3.4.2** KernelSU-Next manager APK from the same
-build and **open it once** — it contains `lib/arm64-v8a/libksud.so` and extracts
-`/data/adb/ksud`. After reboot, check that the module system is alive:
+build. It installs as **`com.rifsxd.ksunext`** (the old `me.weishu.kernelsu`
+app stays installed separately). **Open the new app once** — it contains
+`lib/arm64-v8a/libksud.so` and extracts `/data/adb/ksud`. After reboot, check
+that the module system is alive:
 
 ```bash
 adb shell "ls -l /data/adb/ksud /data/adb/modules 2>/dev/null"
+adb shell "dumpsys package com.rifsxd.ksunext | grep versionName"
 ```
 
-If `ksud` is missing, install/open the matching manager APK once; if root is
+Once `com.rifsxd.ksunext` shows active root and a populated
+`/data/adb/modules`, the legacy `me.weishu.kernelsu` v3.3.1 app can be
+uninstalled. If `ksud` is missing, install/open the v3.4.2 app once; if root is
 missing entirely, reflash the `init_boot` produced by the workflow above.
 
 ## Recovery / rollback
@@ -82,10 +103,13 @@ missing entirely, reflash the `init_boot` produced by the workflow above.
 To remove root, flash **your own stock backup for the active slot**:
 
 ```bash
-fastboot flash init_boot_a /sdcard/lxx521_backup/init_boot_a.img
+fastboot flash init_boot_a /sdcard/lxx521_backup/init_boot_a_STOCK_51ff3ad4.img
 fastboot --set-active=a
 fastboot reboot
 ```
+
+Never use the Release `init_boot_stock.img` (`02a6819…`) as this device's
+rollback image, and never use the old patched `e5ccb369…` file.
 
 Do not flash `init_boot_stock.img` from this repo to a slot unless its hash
 matches your backup — slots can differ.
