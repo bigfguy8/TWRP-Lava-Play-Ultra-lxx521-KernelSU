@@ -24,9 +24,9 @@ APK and `ksud` always match**. Canonical version is **v3.4.2**.
 
 The binaries attached to GitHub Release
 [v1.0-ksu-lxx521](https://github.com/bigfguy8/TWRP-Lava-Play-Ultra-lxx521-KernelSU/releases/tag/v1.0-ksu-lxx521)
-are the **legacy v3.3.1** pair currently flashed on the device. Don't mix
-v3.3.1 and v3.4.2 files — if you flash a v3.4.2 `init_boot`, install the
-matching v3.4.2 manager APK and let the ramdisk's `ksud` take over.
+are the **pre-fix root setup for this device** (v3.4.2 labelling). Don't mix
+old and newly generated files — flash an `init_boot` produced by the updated
+workflow and install the matching **v3.4.2** manager APK from the same build.
 
 ## Workflows
 
@@ -34,7 +34,7 @@ Both are manual (`workflow_dispatch`) only — no build runs on a push.
 
 | Workflow | Output | Notes |
 |---|---|---|
-| `.github/workflows/build-lxx521.yml` | patched `init_boot` + assets, optional TWRP `vendor_boot` | downloads stock `init_boot` from the Release; embeds LKM + `ksud`; clones the device tree; verifies `twrp_lxx521.mk` |
+| `.github/workflows/build-lxx521.yml` | patched `init_boot` + assets, optional TWRP `vendor_boot` | downloads stock `init_boot` from the Release; patches it with official `ksud boot-patch` (ksuinit + LKM); ships `ksud` as an asset; clones/verifies the device tree |
 | `.github/workflows/main.yml` | TWRP `vendor_boot` | same device-tree clone/verification, dispatch only |
 
 `build-twrp.yml` was removed; the TWRP job now lives in the two workflows
@@ -66,15 +66,16 @@ fastboot --set-active=a
 fastboot reboot
 ```
 
-Then install the matching KernelSU-Next manager APK from the same build. After
-boot, check that the module system is alive:
+Then install the matching **v3.4.2** KernelSU-Next manager APK from the same
+build and **open it once** — it contains `lib/arm64-v8a/libksud.so` and extracts
+`/data/adb/ksud`. After reboot, check that the module system is alive:
 
 ```bash
 adb shell "ls -l /data/adb/ksud /data/adb/modules 2>/dev/null"
 ```
 
-If `ksud` is missing, the ramdisk you flashed is not the one produced by the
-workflow above — reflash the generated `init_boot`.
+If `ksud` is missing, install/open the matching manager APK once; if root is
+missing entirely, reflash the `init_boot` produced by the workflow above.
 
 ## Recovery / rollback
 

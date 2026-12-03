@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Free disk space
-        uses: jlumbroso/free-disk-space@main
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
         with:
           tool-cache: false
           android: true
@@ -76,7 +76,11 @@ jobs:
             https://github.com/fahimfrk/Dimensity7300-Device-Tree-Lava-Play-Ultra "$DT"
           cd "$DT"
           git lfs install --local || true
-          git lfs pull || true
+          git lfs pull
+          if grep -rIl --exclude-dir=.git '^version https://git-lfs.github.com/spec/v1' . | head -1; then
+            echo "ERROR: LFS pointer files remain after git lfs pull"
+            exit 1
+          fi
 
           # The upstream tree carries an invalid PRODUCT_RELEASE_NAME; rewrite it.
           printf '%s\n' \
